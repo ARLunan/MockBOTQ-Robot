@@ -1,0 +1,11 @@
+# Used by camera.launch.py. This is the file that turned detections on during testing.
+/**:
+  ros__parameters:
+    driver:
+      i_enable_ir: true
+      i_pipeline_auto_calibration_mode: ''
+    pipeline_gen:
+      i_pipeline_type: RGBD
+      i_nn_type: spatial        # 3D detections -> /oak/nn/spatial_detections
+    rgb:
+      i_enable_nn: true         # default model: yolov6-nano (downloads on first start)

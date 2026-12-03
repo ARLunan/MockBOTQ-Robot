@@ -1,0 +1,29 @@
+# STARTING POINT for robot_localization. Change the topic names and which values are fused to
+# match your robot. The 15 flags are: x y z, roll pitch yaw, vx vy vz, vroll vpitch vyaw, ax ay az.
+# Only the EKF should publish odom -> base_link. Turn that TF off in your motor driver.
+ekf_filter_node:
+  ros__parameters:
+    frequency: 30.0
+    two_d_mode: true
+    publish_tf: true
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_link
+    world_frame: odom
+
+    odom0: /odom                 # wheel odometry from the base
+    odom0_config: [false, false, false,
+                   false, false, false,
+                   true,  false, false,    # forward speed
+                   false, false, true,     # turn rate
+                   false, false, false]
+    odom0_differential: false
+
+    imu0: /imu/data              # IMU (orientation-corrected, gravity removed by the node below)
+    imu0_config: [false, false, false,
+                  false, false, false,
+                  false, false, false,
+                  false, false, true,      # turn rate only (no magnetometer yaw)
+                  false, false, false]
+    imu0_differential: false
+    imu0_remove_gravitational_acceleration: true

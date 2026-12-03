@@ -1,0 +1,39 @@
+# Parameters for voice_command_node (node name: voice_command).
+voice_command:
+  ros__parameters:
+    # --- speech models (paths may start with ~) ---
+    model_path: "~/models/vosk-model-small-en-us-0.15"
+    voice_path: "~/models/piper/en_US-lessac-medium.onnx"
+
+    # --- ReSpeaker XVF3800, 2-channel USB firmware ---
+    device: "reSpeaker"
+    channels: 2
+    asr_channel: 1
+    output_device: "reSpeaker"
+    output_channels: 2
+    output_rate: 16000
+    # --- Temporary: webcam microphone + USB speaker. Use names from `aplay -l`/sd.query_devices();
+    #     quote numbers ("1") or leave them as plain integers. ---
+    # device: "<webcam name or index>"
+    # channels: 1
+    # asr_channel: 0
+    # output_device: "<speaker name or index>"
+    # output_channels: 2
+    # output_rate: 48000
+
+    # --- motion limits (keep these low until you trust it) ---
+    wake_word: "robot"
+    linear_speed: 0.2            # m/s
+    angular_speed: 0.6           # rad/s
+    max_duration: 10.0           # s, hard cap on any one command
+    confirm_over_meters: 3.0     # asks "say yes to confirm" above this
+
+    # --- speech ---
+    tts_enabled: true
+    tts_length_scale: 1.0        # >1 = slower
+    echo_guard: 0.4              # s of silence after speaking
+
+    # --- camera ---
+    detections_topic: "/oak/nn/spatial_detections"
+    min_score: 0.5
+    camera_x_right: true         # false if left/right come out swapped
