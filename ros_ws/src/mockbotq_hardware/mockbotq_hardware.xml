@@ -1,0 +1,7 @@
+<library path="mockbotq_hardware">
+  <class name="mockbotq_hardware/BatterySensor"
+         type="mockbotq_hardware::BatterySensor"
+         base_class_type="hardware_interface::SensorInterface">
+    <description>INA237 battery voltage and current, read from /mcu/telemetry</description>
+  </class>
+</library>

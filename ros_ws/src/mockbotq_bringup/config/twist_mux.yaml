@@ -1,0 +1,27 @@
+# Highest priority with a message newer than its timeout wins.
+twist_mux:
+  ros__parameters:
+    use_stamped: false
+    topics:
+      # Published by power_node only while the MCU's overcurrent latch is set.
+      safety:
+        topic: safety_vel
+        timeout: 0.5
+        priority: 255
+      joystick:
+        topic: joy_vel
+        timeout: 0.3
+        priority: 100
+      keyboard:
+        topic: key_vel
+        timeout: 0.3
+        priority: 80
+      navigation:
+        topic: nav_vel
+        timeout: 0.3
+        priority: 10
+      # Later, for the reSpeaker voice node:
+      # voice:
+      #   topic: voice_vel
+      #   timeout: 0.3
+      #   priority: 50

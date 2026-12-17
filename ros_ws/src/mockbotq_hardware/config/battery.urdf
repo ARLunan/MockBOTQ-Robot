@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!-- Only describes the battery sensor. Published on /mockbotq/battery_description so it does not
+     clash with a full robot model on /robot_description later. -->
+<robot name="mockbotq_battery">
+  <link name="base_link"/>
+  <ros2_control name="MockBOTQBattery" type="sensor">
+    <hardware>
+      <plugin>mockbotq_hardware/BatterySensor</plugin>
+      <param name="telemetry_topic">/mcu/telemetry</param>
+      <param name="minimum_voltage">@BATTERY_MIN_V@</param>   <!-- 0% -->
+      <param name="maximum_voltage">@BATTERY_MAX_V@</param>   <!-- 100% -->
+      <param name="timeout">@BATTERY_TIMEOUT_S@</param>            <!-- s without telemetry -> NaN -->
+    </hardware>
+    <sensor name="battery_state">
+      <state_interface name="battery_voltage"/>
+      <state_interface name="battery_current"/>
+      <state_interface name="battery_percentage"/>
+    </sensor>
+  </ros2_control>
+</robot>

@@ -1,0 +1,13 @@
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/tasks.json
+.cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

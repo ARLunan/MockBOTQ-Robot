@@ -1,0 +1,7 @@
+# arduino-cli build output
+build/
+*.elf
+*.bin
+*.hex
+# cloned third-party library (see README)
+libs/Arduino_RouterBridge_ROS/

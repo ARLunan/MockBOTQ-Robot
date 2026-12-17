@@ -1,0 +1,13 @@
+profiles:
+  default:
+    fqbn: arduino:zephyr:ventunoq
+    platforms:
+      - platform: arduino:zephyr
+    libraries:
+      - Arduino_RouterBridge (0.4.4)
+      - dir: ../libs/Arduino_RouterBridge_ROS
+      - MsgPack (0.4.2)
+      - DebugLog (0.8.4)
+      - ArxContainer (0.7.0)
+      - ArxTypeTraits (0.3.2)
+default_profile: default
