@@ -14,7 +14,7 @@ setup(
         ('share/' + package_name, ['package.xml']),
         (os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),
         (os.path.join('share', package_name, 'config'), glob('config/*.yaml')
-         + ['../../../q_ros_base/sketch/mockbotq_config.h']),
+         + ['../q_ros_base/sketch/mockbotq_config.h']),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -29,6 +29,7 @@ setup(
             'ultrasonic_node = mockbotq_bringup.ultrasonic_node:main',
             'power_node = mockbotq_bringup.power_node:main',
             'distance_test = mockbotq_bringup.distance_test:main',
+            'detection_overlay = mockbotq_bringup.detection_overlay:main',
         ],
     },
 )

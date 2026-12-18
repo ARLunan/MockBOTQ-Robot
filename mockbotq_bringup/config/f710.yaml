@@ -1,0 +1,19 @@
+# Logitech F710 and Attack3 for difdrive /cmd_vel
+# Mode off (Black, Input Mode X
+
+teleop_twist_joy_node:
+  ros__parameters:
+    axis_linear:
+      x: 1
+    scale_linear:
+      x: 0.25
+    scale_linear_turbo:
+      x: 0.5
+
+    axis_angular: #Left/Right
+      yaw: 0
+    scale_angular:
+      yaw: 0.4
+
+    enable_button: 4 # Button 4 LB Enable Velocity
+    enable_turbo_button: 5 # Button X Thumb Button

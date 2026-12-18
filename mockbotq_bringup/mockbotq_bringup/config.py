@@ -48,11 +48,12 @@ def find():
                                        'config', FILENAME))
     except Exception:      # not built / no ROS environment (unit tests)
         pass
-    candidates.append(os.path.join(here, '..', '..', '..', '..', 'q_ros_base', 'sketch', FILENAME))
+    # source tree: <repo>/mockbotq_bringup/mockbotq_bringup/config.py -> <repo>/q_ros_base/sketch
+    candidates.append(os.path.join(here, '..', '..', 'q_ros_base', 'sketch', FILENAME))
     for path in candidates:
         if path and os.path.isfile(path):
             return os.path.realpath(path)
-    raise FileNotFoundError(f'{FILENAME} not found. Build with ./run.sh, or set MOCKBOTQ_CONFIG '
+    raise FileNotFoundError(f'{FILENAME} not found. Build mockbotq_bringup with colcon, or set MOCKBOTQ_CONFIG '
                             'to its full path.')
 
 

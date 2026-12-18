@@ -22,7 +22,8 @@ id -nG | grep -qw arduino-router || {
   echo "you are not in the arduino-router group:  sudo usermod -aG arduino-router $USER  then reboot" >&2
   exit 1
 }
-[ -f "$REPO/ros_ws/install/setup.bash" ] || { echo "run ./run.sh successfully once first" >&2; exit 1; }
+WS_SETUP="${WS_SETUP:-$HOME/ros2_ws/install/setup.bash}"
+[ -f "$WS_SETUP" ] || { echo "$WS_SETUP not found: build your ROS workspace first (INSTALLATION.md)" >&2; exit 1; }
 
 mkdir -p "$(dirname "$UNIT")"
 if [ ! -f "$ENVF" ]; then
@@ -30,6 +31,8 @@ if [ ! -f "$ENVF" ]; then
 # Must match the desktop.
 ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
 ROS_SETUP=${ROS_SETUP:-/opt/ros/lyrical/setup.bash}
+# The workspace with mockbotq_bringup, arduino_router_ros, teleop_twist_joy, the LD19 driver.
+WS_SETUP=$WS_SETUP
 CONF
 fi
 
@@ -42,7 +45,7 @@ Type=exec
 EnvironmentFile=$ENVF
 Environment=MOCKBOTQ_SERVICE=1
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/bin/bash -lc 'exec "$REPO/run.sh" --skip-flash --skip-build'
+ExecStart=/bin/bash -lc 'exec "$REPO/run.sh" --skip-flash'
 KillSignal=SIGINT
 KillMode=mixed
 TimeoutStopSec=15
@@ -60,4 +63,4 @@ if [ "$(loginctl show-user "$USER" -p Linger --value 2>/dev/null)" != yes ]; the
   sudo loginctl enable-linger "$USER"
 fi
 echo "installed. Start it now with:  systemctl --user start mockbotq"
-echo "Settings (ROS_DOMAIN_ID): $ENVF"
+echo "Settings (ROS_DOMAIN_ID, ROS_SETUP, WS_SETUP): $ENVF"

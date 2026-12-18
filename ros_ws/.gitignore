@@ -1,7 +1,0 @@
-# colcon output
-build/
-install/
-log/
-# third-party packages cloned by run.sh (they have their own .git)
-src/arduino_router_ros/
-src/ldlidar_stl_ros2/

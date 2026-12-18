@@ -5,9 +5,14 @@
 .cache/
 __pycache__/
 *.py[cod]
+*.egg-info/
 .pytest_cache/
 .env
 .idea/
 *.swp
 .DS_Store
 Thumbs.db
+# colcon output, if you ever build inside the repo
+build/
+install/
+log/

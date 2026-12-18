@@ -169,3 +169,19 @@ ROBOT ORIENTATION
 #define US_ROLL 0.0
 #define US_PITCH 0.0
 #define US_YAW 0.0
+
+// ---------------------------------------------------------------- bench tests (q_ros_base/tests)
+// Used only by test_motors, test_sensors and test_acc. The robot sketch ignores them.
+#define TEST_PWM_DUTY 0.50                  // fraction of PWM_MAX the motor tests drive at (MAX_DUTY caps it)
+#define TEST_COUNTDOWN_S 10                 // pause before anything moves; any key typed in the monitor aborts
+#define TEST_RUN_MS 4000                    // test_motors: time per direction per motor
+#define TEST_RAMP_MS 500                    // test_motors: ramp up, limits start-up current
+#define TEST_ACC_RAMP_MS 100                // test_acc: short, so the measured acceleration is the robot's, not the ramp's
+#define TEST_ACC_RUNS 12                    // test_acc: alternating linear / rotation
+#define TEST_ACC_RECORD_MS 1000             // test_acc: recording time per run
+#define TEST_ACC_TICK_MS 20                 // test_acc: sample period
+#define TEST_ACC_COAST_MS 1500              // test_acc: longest wait for the robot to stop after power is cut
+#define TEST_SENSOR_PRINT_MS 1000           // test_sensors: refresh period
+#define TEST_IMU_G_TOLERANCE 1.5            // m/s^2 from 9.81 at rest
+#define TEST_IMU_GYRO_TOLERANCE 0.15        // rad/s from 0 at rest
+

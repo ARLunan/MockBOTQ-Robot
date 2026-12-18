@@ -1,31 +1,35 @@
 #!/usr/bin/env bash
-# One command: flash the STM32H5 sketch, build the ROS 2 package, launch the robot base.
+# One command: flash the STM32H5 sketch, check the ROS workspace, launch the robot.
+# It does NOT build ROS packages: build ~/ros2_ws yourself first (INSTALLATION.md).
 #
-#   ./run.sh                          flash MCU + build + launch
-#   ./run.sh --milestone 2            select bring-up stage 1-4, then flash + build + launch
+#   ./run.sh                          flash MCU + launch robot.launch.py
+#   ./run.sh --milestone 2            select bring-up stage 1-4, then flash + launch
 #   ./run.sh --skip-flash             reuse the sketch already on the MCU
-#   ./run.sh --skip-build             skip colcon build
-#   ./run.sh -- use_camera:=false     everything after -- goes to base.launch.py
-#   ROS_SETUP=/opt/ros/<distro>/setup.bash ./run.sh
+#   ./run.sh --base-only              launch only base.launch.py (the MCU side)
+#   ./run.sh -- use_camera:=false     everything after -- goes to the launch file
+#   ROS_SETUP=/opt/ros/lyrical/setup.bash   ROS install   (default)
+#   WS_SETUP=~/ros2_ws/install/setup.bash   your built workspace (default)
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROS_SETUP="${ROS_SETUP:-/opt/ros/lyrical/setup.bash}"
+WS_SETUP="${WS_SETUP:-$HOME/ros2_ws/install/setup.bash}"
 FLASH=1
-BUILD=1
 MILESTONE=""
+LAUNCH_FILE=robot.launch.py
 LAUNCH_ARGS=()
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --skip-flash) FLASH=0 ;;
-    --skip-build) BUILD=0 ;;
+    --skip-build) ;;        # old option: run.sh no longer builds anything
+    --base-only) LAUNCH_FILE=base.launch.py ;;
     --milestone)
       MILESTONE="${2:-}"
       [[ "$MILESTONE" =~ ^[1-4]$ ]] || { echo "--milestone needs 1, 2, 3 or 4" >&2; exit 2; }
       shift ;;
     --) shift; LAUNCH_ARGS=("$@"); break ;;
-    -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
   shift
@@ -77,47 +81,39 @@ if ! systemctl is-active --quiet arduino-router 2>/dev/null; then
   echo "!! arduino-router.service is not active; the MCU topics will not appear" >&2
 fi
 
-# ---- 2. MPU: ROS 2 environment, proxy package, build, launch ----
+# ---- 2. MPU: ROS 2 environment and prerequisites ----
 set +u   # ROS setup scripts reference unset variables
 # shellcheck disable=SC1090
+[ -f "$ROS_SETUP" ] || { echo "!! $ROS_SETUP not found: install ROS 2 Lyrical (INSTALLATION.md)" >&2; exit 1; }
 source "$ROS_SETUP"
+[ -f "$WS_SETUP" ] || { echo "!! $WS_SETUP not found: build your workspace first (INSTALLATION.md)" >&2; exit 1; }
+# shellcheck disable=SC1090
+source "$WS_SETUP"
 set -u
 
-PKGS=(mockbotq_bringup)
-if ros2 pkg prefix arduino_router_ros >/dev/null 2>&1; then
-  echo ">> using installed arduino_router_ros: $(ros2 pkg prefix arduino_router_ros)"
-else
-  PROXY_SRC="$HERE/ros_ws/src/arduino_router_ros"
-  if [ ! -d "$PROXY_SRC" ]; then
-    echo ">> arduino_router_ros not found; cloning a private copy into ros_ws/src"
-    git clone https://github.com/arduino/arduino_router_ros.git "$PROXY_SRC"
-  fi
-  PKGS+=(arduino_router_ros)
+have() { ros2 pkg prefix "$1" >/dev/null 2>&1; }
+missing=0
+for p in mockbotq_bringup arduino_router_ros; do
+  have "$p" || { echo "!! package $p not found in $WS_SETUP: build it (INSTALLATION.md)" >&2; missing=1; }
+done
+[ "$missing" -eq 0 ] || exit 1
+have mockbotq_hardware   || echo "!! mockbotq_hardware not built: no ros2_control battery broadcaster (the /current and /voltage topics still work)" >&2
+if [ "$LAUNCH_FILE" = robot.launch.py ]; then
+  have teleop_twist_joy    || echo "!! teleop_twist_joy not found: joystick will be skipped" >&2
+  have ldlidar_stl_ros2    || echo "!! ldlidar_stl_ros2 not found: LD19 will be skipped" >&2
+  have depthai_ros_driver  || echo "!! depthai_ros_driver not found: camera will be skipped" >&2
 fi
-[ -d "$HERE/ros_ws/src/ldlidar_stl_ros2" ] && PKGS+=(ldlidar_stl_ros2)
-if ros2 pkg prefix hardware_interface >/dev/null 2>&1; then
-  PKGS+=(mockbotq_hardware)
-else
-  echo "!! ros2_control is not installed: skipping the battery broadcaster (see README, First run)"
-fi
+echo ">> mockbotq_bringup: $(ros2 pkg prefix mockbotq_bringup)"
+case "$(readlink -f "$(ros2 pkg prefix mockbotq_bringup)/share/mockbotq_bringup/launch/base.launch.py" 2>/dev/null)" in
+  "$HERE"/*) ;;
+  *) echo "!! the installed mockbotq_bringup does not come from this checkout ($HERE)." >&2
+     echo "!! Rebuild with:  colcon build --symlink-install --packages-select mockbotq_bringup mockbotq_hardware" >&2 ;;
+esac
 
 if ! python3 -c "import msgpack, watchdog, numpy; from arduino.router_bridge import Bridge" 2>/dev/null; then
   echo ">> installing Python deps for arduino_proxy"
   pip install --break-system-packages msgpack watchdog numpy arduino-router-bridge
 fi
-
-if [ "$BUILD" -eq 1 ]; then
-  echo ">> colcon build (${PKGS[*]})"
-  ( cd "$HERE/ros_ws" && colcon build --packages-select "${PKGS[@]}" --symlink-install )
-fi
-if [ ! -f "$HERE/ros_ws/install/setup.bash" ]; then
-  echo "!! ros_ws has not been built yet: run ./run.sh without --skip-build" >&2
-  exit 1
-fi
-set +u
-# shellcheck disable=SC1091
-source "$HERE/ros_ws/install/setup.bash"
-set -u
 
 # An old arduino_router_ros (before QoS support) rejects every registration from the MCU.
 PROXY_PY="$(python3 -c 'import arduino_router_ros.arduino_proxy as m; print(m.__file__)' 2>/dev/null || true)"
@@ -126,5 +122,5 @@ if [ -n "$PROXY_PY" ] && ! grep -q "qos_map" "$PROXY_PY"; then
   echo "!! update it: git -C <its src folder> pull, then rebuild it." >&2
 fi
 
-echo ">> launching MockBOTQ base; Ctrl-C to stop"
-exec ros2 launch mockbotq_bringup base.launch.py ${LAUNCH_ARGS[@]+"${LAUNCH_ARGS[@]}"}
+echo ">> launching MockBOTQ ($LAUNCH_FILE); Ctrl-C to stop"
+exec ros2 launch mockbotq_bringup "$LAUNCH_FILE" ${LAUNCH_ARGS[@]+"${LAUNCH_ARGS[@]}"}
