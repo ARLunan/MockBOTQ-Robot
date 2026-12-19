@@ -3,14 +3,9 @@
 /**:
   ros__parameters:
     driver:
-      i_enable_ir: true
       i_pipeline_auto_calibration_mode: ''
     pipeline_gen:
       i_pipeline_type: RGBD
       i_nn_type: spatial
-    camera:
-      i_nn_type: spatial
-    nn:
-      i_nn_config_path: depthai_ros_driver/mobilenet
     rgb:
       i_enable_nn: true
