@@ -12,7 +12,7 @@ from nav_msgs.msg import Odometry as OdometryMsg
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from sensor_msgs.msg import JointState
-from std_msgs.msg import Float64MultiArray
+from std_msgs.msg import Float64MultiArray, MultiArrayDimension
 from std_srvs.srv import Trigger
 
 from . import telemetry as tm
@@ -22,6 +22,14 @@ from .kinematics import Odometry, twist_to_wheels
 
 def clamp(value, limit):
     return max(-limit, min(limit, value))
+
+
+def mcu_cmd(left, right, enable):
+    """/mcu/cmd message. layout.dim must not be empty: the MsgPack library on the MCU
+    (0.4.2) treats an empty array as a decode error and the whole command is rejected."""
+    msg = Float64MultiArray(data=[float(left), float(right), float(enable)])
+    msg.layout.dim = [MultiArrayDimension(label='cmd', size=3, stride=3)]
+    return msg
 
 
 class BaseController(Node):
@@ -75,14 +83,14 @@ class BaseController(Node):
     def send(self):
         if self.reset_frames > 0:
             self.reset_frames -= 1
-            self.cmd_pub.publish(Float64MultiArray(data=[0.0, 0.0, 2.0]))
+            self.cmd_pub.publish(mcu_cmd(0.0, 0.0, 2.0))
             return
         fresh = self.last_cmd is not None and time.monotonic() - self.last_cmd < self.cmd_timeout
         left = right = 0.0
         if fresh:
             left, right = twist_to_wheels(self.v, self.w, self.radius, self.separation,
                                           self.max_wheel)
-        self.cmd_pub.publish(Float64MultiArray(data=[left, right, 1.0 if fresh else 0.0]))
+        self.cmd_pub.publish(mcu_cmd(left, right, 1.0 if fresh else 0.0))
 
     def on_telemetry(self, msg):
         t = tm.decode(msg.data)

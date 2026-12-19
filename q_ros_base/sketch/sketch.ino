@@ -512,7 +512,7 @@ static void waitForProxy() {
 }
 
 // The library cannot re-register with a restarted proxy, so we start over.
-[[noreturn]] static void resetWhenProxyReturns() {
+static void resetWhenProxyReturns() {
   Serial.println("Link to ROS lost; motors off, waiting for arduino_proxy");
   waitForProxy();
   motorsOff();
